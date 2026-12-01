@@ -30,21 +30,6 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Panel "Báo cáo doanh thu" (menu THỐNG KÊ).
- *
- * Không cần bảng mới trong SQL: doanh thu được tổng hợp từ
- * HoaDon + ChiTietHoaDon (tiền dịch vụ) + ChiTietHoaDonThuoc (tiền thuốc).
- *
- * Luồng xử lý:
- * 1. Chọn khoảng ngày (theo HoaDon.NgayLap) và cách nhóm.
- * 2. Bấm "Thống kê" -> bảng kết quả, biểu đồ thanh ngang và các thẻ tổng hợp.
- *
- * Cộng tổng giá trị các hóa đơn "Đã thanh toán" và "Đang trả góp"
- * theo ngày lập; loại "Chưa thanh toán".
- *
- * Báo cáo đọc số liệu đã lưu trong CSDL qua service.
- */
 public class ThongKeRevenueReportPanel extends JPanel {
     private static final Color INK = new Color(32, 53, 68);
     private static final Color MUTED = new Color(119, 139, 151);
@@ -59,15 +44,13 @@ public class ThongKeRevenueReportPanel extends JPanel {
     // Các cách nhóm báo cáo.
     private static final String THEO_NGAY = RevenueReportService.THEO_NGAY;
     private static final String THEO_THANG = RevenueReportService.THEO_THANG;
-    private static final String THEO_MUC = RevenueReportService.THEO_MUC;
-    private static final String THEO_PHUONG_THUC = RevenueReportService.THEO_PHUONG_THUC;
     private final RevenueReportService doanhThuService = new RevenueReportService();
 
     // ----- Bộ lọc -----
     private final JDateChooser chonTuNgay = new JDateChooser();
     private final JDateChooser chonDenNgay = new JDateChooser();
     private final JComboBox<String> cboNhom = new JComboBox<>(
-            new String[] { THEO_THANG, THEO_NGAY, THEO_MUC, THEO_PHUONG_THUC });
+            new String[] { THEO_THANG, THEO_NGAY });
 
     // ----- Thẻ tổng hợp -----
     private final JLabel lblTongDoanhThu = new JLabel("0 đ");

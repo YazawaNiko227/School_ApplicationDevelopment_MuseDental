@@ -47,6 +47,7 @@ import entity.LichHen;
 import entity.ThongKeTongQuan;
 import service.DashboardService;
 import util.GiaoDienUtil;
+import util.PhanQuyenMenu;
 
 /**
  * ManHinhChinhFrame là màn hình chính của hệ thống quản lý phòng khám Muse
@@ -199,7 +200,7 @@ public final class ManHinhChinhFrame extends JFrame {
         addCollapsibleSection(navigation, "XỬ LÝ", new String[] {
                 "Dashboard điều phối phòng khám",
                 "Đặt lịch hẹn khám",
-                "Chuẩn bị dụng cụ và cập nhật trạng thái phòng",
+                PhanQuyenMenu.CAP_NHAT_TRANG_THAI_PHONG,
                 "Phân công lịch làm việc và ca trực",
                 "Khám lâm sàng và sơ đồ răng",
                 "Lập hóa đơn",
@@ -365,7 +366,7 @@ public final class ManHinhChinhFrame extends JFrame {
                     showClinicDashboard(item);
                 } else if ("Lịch làm việc cá nhân".equals(item)) {
                     showTimKiemLichLamViecCaNhan();
-                } else if ("Chuẩn bị dụng cụ và cập nhật trạng thái phòng".equals(item)) {
+                } else if (PhanQuyenMenu.CAP_NHAT_TRANG_THAI_PHONG.equals(item)) {
                     showRoomPreparationPanel();
                 } else if ("Phân công lịch làm việc và ca trực".equals(item)) {
                     showNurseShiftDashboard(item);

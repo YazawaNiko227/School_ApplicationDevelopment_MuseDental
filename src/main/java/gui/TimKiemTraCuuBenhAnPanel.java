@@ -1,4 +1,4 @@
-package gui; /*Võ Thành Tài */
+package gui;
 
 import entity.BanGhiBenhAn;
 import service.MedicalRecordSearchService;

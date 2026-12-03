@@ -39,6 +39,7 @@ public final class PhanQuyenMenu {
 
     /** Mục luôn hiển thị, nằm ngoài các nhóm accordion. */
     public static final String TONG_QUAN = "Tổng quan";
+    public static final String CAP_NHAT_TRANG_THAI_PHONG = "cập nhật trạng thái phòng";
 
     // Tên menu (đúng chuỗi trong ManHinhChinhFrame).
     private static final String DOI_MAT_KHAU = "Đổi mật khẩu";
@@ -59,7 +60,6 @@ public final class PhanQuyenMenu {
     private static final String LICH_CA_NHAN = "Lịch làm việc cá nhân";
     private static final String DASHBOARD_DIEU_PHOI = "Dashboard điều phối phòng khám";
     private static final String DAT_LICH = "Đặt lịch hẹn khám";
-    private static final String CHUAN_BI_PHONG = "Chuẩn bị dụng cụ và cập nhật trạng thái phòng";
     private static final String PHAN_CONG_CA = "Phân công lịch làm việc và ca trực";
     private static final String KHAM_LAM_SANG = "Khám lâm sàng và sơ đồ răng";
     private static final String LAP_HOA_DON = "Lập hóa đơn";
@@ -86,7 +86,7 @@ public final class PhanQuyenMenu {
                 QL_CHUYEN_MON, QL_DICH_VU));
         NHOM_MENU.put("CẬP NHẬT", Arrays.asList(KE_DON, PHAC_DO, GHI_NHAN_VAT_TU, CONG_NO));
         NHOM_MENU.put("TÌM KIẾM", Arrays.asList(TIM_EMR, TRA_CUU_HOA_DON, TRA_CUU_VAT_TU, LICH_CA_NHAN));
-        NHOM_MENU.put("XỬ LÝ", Arrays.asList(DASHBOARD_DIEU_PHOI, DAT_LICH, CHUAN_BI_PHONG, PHAN_CONG_CA,
+        NHOM_MENU.put("XỬ LÝ", Arrays.asList(DASHBOARD_DIEU_PHOI, DAT_LICH, CAP_NHAT_TRANG_THAI_PHONG, PHAN_CONG_CA,
                 KHAM_LAM_SANG, LAP_HOA_DON));
         NHOM_MENU.put("THỐNG KÊ", Arrays.asList(BAO_CAO));
 
@@ -100,7 +100,7 @@ public final class PhanQuyenMenu {
         // Mục chỉ đọc + đổi mật khẩu mà ai cũng cần (luồng bước 11).
         MENU_THEO_VAI_TRO.put(BAC_SI, tap(DOI_MAT_KHAU, DASHBOARD_DIEU_PHOI, KHAM_LAM_SANG, PHAC_DO, KE_DON,
                 TIM_EMR, TRA_CUU_HOA_DON, TRA_CUU_VAT_TU, LICH_CA_NHAN, BAO_CAO));
-        MENU_THEO_VAI_TRO.put(Y_TA, tap(DOI_MAT_KHAU, DASHBOARD_DIEU_PHOI, CHUAN_BI_PHONG, GHI_NHAN_VAT_TU,
+        MENU_THEO_VAI_TRO.put(Y_TA, tap(DOI_MAT_KHAU, DASHBOARD_DIEU_PHOI, CAP_NHAT_TRANG_THAI_PHONG, GHI_NHAN_VAT_TU,
                 TIM_EMR, TRA_CUU_HOA_DON, TRA_CUU_VAT_TU, LICH_CA_NHAN, BAO_CAO));
         MENU_THEO_VAI_TRO.put(LE_TAN, tap(DOI_MAT_KHAU, QL_BENH_NHAN, DAT_LICH, DASHBOARD_DIEU_PHOI,
                 TIM_EMR, TRA_CUU_HOA_DON, TRA_CUU_VAT_TU, LICH_CA_NHAN, BAO_CAO));

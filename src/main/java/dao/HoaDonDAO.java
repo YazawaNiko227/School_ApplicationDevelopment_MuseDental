@@ -7,7 +7,7 @@ import entity.DotHoaDon;
 import entity.DongTinhTien;
 import entity.HoaDonTraCuu;
 import entity.HoaDon;
-import entity.CongNoHoaDon;
+
 import java.sql.Date;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -527,45 +527,6 @@ public class HoaDonDAO {
             }
         }
         return detail;
-    }
-
-    public List<CongNoHoaDon> layCongNoTraGop() throws SQLException {
-        List<CongNoHoaDon> ds = new ArrayList<>();
-        String sql = "SELECT cn.MaCongNo, cn.MaHoaDon, hd.MaBenhNhan, bn.HoTen AS TenBenhNhan, "
-                + "bn.SoDienThoai, cn.TongSoTien, cn.SoDotConLai "
-                + "FROM CongNoTraGop cn JOIN HoaDon hd ON hd.MaHoaDon = cn.MaHoaDon "
-                + "JOIN BenhNhan bn ON bn.MaBenhNhan = hd.MaBenhNhan "
-                + "ORDER BY cn.MaCongNo";
-        try (PreparedStatement ps = ConnectDB.getConnection().prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                CongNoHoaDon cn = new CongNoHoaDon(
-                        rs.getString("MaCongNo"), rs.getString("MaHoaDon"),
-                        rs.getString("MaBenhNhan"), rs.getString("TenBenhNhan"),
-                        rs.getString("SoDienThoai"), rs.getDouble("TongSoTien"),
-                        rs.getInt("SoDotConLai"));
-                ds.add(cn);
-            }
-        }
-        for (CongNoHoaDon cn : ds) {
-            try (PreparedStatement ps = ConnectDB.getConnection().prepareStatement(
-                    "SELECT MaDot, NgayDenHan, SoTienDot, TrangThai, NgayThanhToanThucTe "
-                            + "FROM DotThanhToan WHERE MaCongNo = ? ORDER BY NgayDenHan, MaDot")) {
-                ps.setString(1, cn.maCongNo);
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        Date ngayThanhToan = rs.getDate("NgayThanhToanThucTe");
-                        cn.dots.add(new DotHoaDon(
-                                rs.getString("MaDot"),
-                                rs.getDate("NgayDenHan").toLocalDate(),
-                                rs.getDouble("SoTienDot"),
-                                rs.getString("TrangThai"),
-                                ngayThanhToan == null ? null : ngayThanhToan.toLocalDate()));
-                    }
-                }
-            }
-        }
-        return ds;
     }
 
     public ChiTietHoaDonTraCuu taoHoaDon(String maChanDoan, String maNhanVien, String phuongThuc,

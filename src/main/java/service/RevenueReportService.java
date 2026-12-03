@@ -8,8 +8,6 @@ import java.time.LocalDate;
 public class RevenueReportService {
     public static final String THEO_NGAY = ThongKeDoanhThuDAO.THEO_NGAY;
     public static final String THEO_THANG = ThongKeDoanhThuDAO.THEO_THANG;
-    public static final String THEO_MUC = ThongKeDoanhThuDAO.THEO_MUC;
-    public static final String THEO_PHUONG_THUC = ThongKeDoanhThuDAO.THEO_PHUONG_THUC;
 
     private final ThongKeDoanhThuDAO doanhThuDAO = new ThongKeDoanhThuDAO();
 

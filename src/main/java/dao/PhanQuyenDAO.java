@@ -42,6 +42,8 @@ public class PhanQuyenDAO {
                 }
             }
 
+            capNhatTenQuyenCu(connection);
+
             Set<String> validMenus = new LinkedHashSet<>();
             for (List<String> functions : PhanQuyenMenu.nhomMenu().values()) {
                 validMenus.addAll(functions);
@@ -78,6 +80,27 @@ public class PhanQuyenDAO {
             throw exception;
         } finally {
             connection.setAutoCommit(autoCommit);
+        }
+    }
+
+    private void capNhatTenQuyenCu(Connection connection) throws SQLException {
+        String tenCu = "Chuẩn bị dụng cụ và cập nhật trạng thái phòng";
+        String tenMoi = PhanQuyenMenu.CAP_NHAT_TRANG_THAI_PHONG;
+        String deleteDuplicate = "DELETE quyenCu FROM QuyenVaiTro quyenCu "
+                + "WHERE quyenCu.TenChucNang = ? AND EXISTS ("
+                + "SELECT 1 FROM QuyenVaiTro quyenMoi "
+                + "WHERE quyenMoi.MaVaiTro = quyenCu.MaVaiTro AND quyenMoi.TenChucNang = ?)";
+        try (PreparedStatement statement = connection.prepareStatement(deleteDuplicate)) {
+            statement.setString(1, tenCu);
+            statement.setString(2, tenMoi);
+            statement.executeUpdate();
+        }
+
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE QuyenVaiTro SET TenChucNang = ? WHERE TenChucNang = ?")) {
+            statement.setString(1, tenMoi);
+            statement.setString(2, tenCu);
+            statement.executeUpdate();
         }
     }
 

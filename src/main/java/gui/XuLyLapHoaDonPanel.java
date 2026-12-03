@@ -419,8 +419,11 @@ public class XuLyLapHoaDonPanel extends JPanel {
             showWarning(validationError);
             return;
         }
+        double tienDotDau = traGop
+                ? invoiceService.tinhLichTraGop(tong, soDot).get(0)
+                : 0;
         String xacNhanThu = traGop
-                ? "Xác nhận đã thu đợt đầu " + TIEN.format(Math.floor(tong / soDot)) + " đ."
+                ? "Xác nhận đã thu đợt đầu " + TIEN.format(tienDotDau) + " đ."
                 : CHUYEN_KHOAN.equals(cboPhuongThuc.getSelectedItem())
                         ? "Chỉ tiếp tục sau khi đã đối soát giao dịch chuyển khoản."
                         : "Chỉ tiếp tục sau khi đã nhận đủ tiền mặt.";
@@ -452,7 +455,7 @@ public class XuLyLapHoaDonPanel extends JPanel {
         String maHoaDon;
         try {
             maHoaDon = invoiceService.lapHoaDon(LocalDate.now(), trangThai, phuongThucDb,
-                    maNhanVien, lanKham[1], lanKham[0], soDot);
+                    maNhanVien, lanKham[1], lanKham[0], tong, soDot);
         } catch (java.sql.SQLException | IllegalArgumentException exception) {
             JOptionPane.showMessageDialog(this,
                     "Không thể lập hóa đơn:\n" + exception.getMessage(),
@@ -625,13 +628,12 @@ public class XuLyLapHoaDonPanel extends JPanel {
             return;
         }
         int soDot = (Integer) spnSoDot.getValue();
-        double moiDot = Math.floor(tong / soDot);
+        List<Double> soTienCacDot = invoiceService.tinhLichTraGop(tong, soDot);
         for (int i = 0; i < soDot; i++) {
-            double soTien = (i == soDot - 1) ? tong - moiDot * (soDot - 1) : moiDot;
             dotModel.addRow(new Object[] {
                     i + 1,
                     LocalDate.now().plusMonths(i).format(NGAY),
-                    TIEN.format(soTien),
+                    TIEN.format(soTienCacDot.get(i)),
                     i == 0 ? DOT_DA_THANH_TOAN : DOT_CHUA_DEN_HAN });
         }
     }

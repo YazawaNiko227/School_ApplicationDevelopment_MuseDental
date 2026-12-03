@@ -33,8 +33,6 @@ public class DangNhapDAO {
             statement.setString(1, tenDangNhap.trim());
             try (ResultSet result = statement.executeQuery()) {
                 if (!result.next()
-                        || !"Kich hoat".equals(result.getString("TrangThaiTaiKhoan"))
-                        || !"Dang lam viec".equals(result.getString("TrangThaiLamViec"))
                         || !khopMatKhau(matKhau, result.getString("MatKhau"))) {
                     return null;
                 }
@@ -63,10 +61,18 @@ public class DangNhapDAO {
                         nhanVien,
                         vaiTro);
             }
-            capNhatLanDangNhap(taiKhoan.getTenDangNhap());
             return taiKhoan;
         } finally {
             Arrays.fill(matKhau, '\0');
+        }
+    }
+
+    public void capNhatLanDangNhap(String tenDangNhap) throws SQLException {
+        String sql = "UPDATE TaiKhoan SET LanDangNhapCuoi = ? WHERE TenDangNhap = ?";
+        try (PreparedStatement statement = ConnectDB.getConnection().prepareStatement(sql)) {
+            statement.setTimestamp(1, Timestamp.valueOf(java.time.LocalDateTime.now()));
+            statement.setString(2, tenDangNhap);
+            statement.executeUpdate();
         }
     }
 
@@ -79,15 +85,6 @@ public class DangNhapDAO {
             return Arrays.equals(matKhau, storedPassword);
         } finally {
             Arrays.fill(storedPassword, '\0');
-        }
-    }
-
-    private void capNhatLanDangNhap(String tenDangNhap) throws SQLException {
-        String sql = "UPDATE TaiKhoan SET LanDangNhapCuoi = ? WHERE TenDangNhap = ?";
-        try (PreparedStatement statement = ConnectDB.getConnection().prepareStatement(sql)) {
-            statement.setTimestamp(1, Timestamp.valueOf(java.time.LocalDateTime.now()));
-            statement.setString(2, tenDangNhap);
-            statement.executeUpdate();
         }
     }
 

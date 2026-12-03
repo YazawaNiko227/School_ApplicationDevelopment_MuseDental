@@ -29,8 +29,6 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
-import dao.VatTuDAO;
-
 /**
  * Panel "Ghi nhận vật tư tiêu hao" (xuất kho dùng cho lần khám hoặc phòng
  * khám).
@@ -273,9 +271,12 @@ public class CapNhatGhiNhanVatTuTieuHaoPanel extends JPanel {
 
     /** Nạp danh mục vật tư y tế theo từ khóa và loại. */
     public void taiDanhSachVatTu() {
-
         try {
-            List<VatTu> danhSach = new VatTuDAO().getAllExceptLoai(VatTuDAO.LOAI_THUOC);
+            String loaiVatTu = (String) cboLoai.getSelectedItem();
+            if (TAT_CA.equals(loaiVatTu)) {
+                loaiVatTu = null;
+            }
+            List<VatTu> danhSach = vatTuTieuHaoService.timVatTu(txtTimVatTu.getText(), loaiVatTu);
             modelVatTu.setRowCount(0);
             for (VatTu vt : danhSach) {
                 mapCacheVatTu.put(vt.getMaVatTu(), vt);

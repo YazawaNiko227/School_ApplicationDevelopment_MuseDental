@@ -229,8 +229,9 @@ public class HoaDonDAO {
                         + "Hãy tải lại lần khám và xác nhận lại số tiền.");
             }
             String maHoaDon = sinhMa(con, "HoaDon", "MaHoaDon", "HD");
-            themHoaDon(con, maHoaDon, ngayLap, trangThaiThanhToan, phuongThucThanhToan,
+            HoaDon hoaDon = new HoaDon(maHoaDon, ngayLap, trangThaiThanhToan, phuongThucThanhToan,
                     maNhanVien, maBenhNhan, maChanDoan);
+            themHoaDon(con, hoaDon);
             themChiTietDichVu(con, maHoaDon, maChanDoan);
             themChiTietThuoc(con, maHoaDon, maChanDoan);
             if (traGop) {
@@ -273,19 +274,17 @@ public class HoaDonDAO {
         }
     }
 
-    private static void themHoaDon(Connection con, String maHoaDon, LocalDate ngayLap,
-            String trangThai, String phuongThuc, String maNhanVien,
-            String maBenhNhan, String maChanDoan) throws SQLException {
+    private static void themHoaDon(Connection con, HoaDon hoaDon) throws SQLException {
         String sql = "INSERT INTO HoaDon (MaHoaDon, NgayLap, TrangThaiThanhToan, PhuongThucThanhToan, "
                 + "MaNhanVien, MaBenhNhan, MaChanDoan) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, maHoaDon);
-            ps.setDate(2, Date.valueOf(ngayLap));
-            ps.setString(3, trangThai);
-            ps.setString(4, phuongThuc);
-            ps.setString(5, maNhanVien);
-            ps.setString(6, maBenhNhan);
-            ps.setString(7, maChanDoan);
+            ps.setString(1, hoaDon.getMaHoaDon());
+            ps.setDate(2, Date.valueOf(hoaDon.getNgayLap()));
+            ps.setString(3, hoaDon.getTrangThaiThanhToan());
+            ps.setString(4, hoaDon.getPhuongThucThanhToan());
+            ps.setString(5, hoaDon.getMaNhanVienId());
+            ps.setString(6, hoaDon.getMaBenhNhanId());
+            ps.setString(7, hoaDon.getMaChanDoanId());
             ps.executeUpdate();
         }
     }
@@ -577,18 +576,9 @@ public class HoaDonDAO {
             }
             String trangThai = "Tra gop".equals(phuongThuc) ? "Dang tra gop" : "Da thanh toan";
             String maHoaDon = sinhMa(con, "HoaDon", "MaHoaDon", "HD");
-            try (PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO HoaDon (MaHoaDon, NgayLap, TrangThaiThanhToan, PhuongThucThanhToan, "
-                            + "MaNhanVien, MaBenhNhan, MaChanDoan) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
-                ps.setString(1, maHoaDon);
-                ps.setDate(2, Date.valueOf(ngayLap));
-                ps.setString(3, trangThai);
-                ps.setString(4, phuongThuc);
-                ps.setString(5, maNhanVien);
-                ps.setString(6, maBenhNhan);
-                ps.setString(7, maChanDoan);
-                ps.executeUpdate();
-            }
+            HoaDon hoaDon = new HoaDon(maHoaDon, ngayLap, trangThai, phuongThuc,
+                    maNhanVien, maBenhNhan, maChanDoan);
+            themHoaDon(con, hoaDon);
             try (PreparedStatement dvPs = con.prepareStatement(
                     "INSERT INTO ChiTietHoaDon (MaHoaDon, MaDichVu, SoLuong, DonGiaTaiThoiDiem) "
                             + "VALUES (?, ?, ?, ?)");

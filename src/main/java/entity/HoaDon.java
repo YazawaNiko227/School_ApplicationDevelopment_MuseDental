@@ -1,6 +1,9 @@
 package entity;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class HoaDon {
     public static final String CHUA_THANH_TOAN = "Chua thanh toan";
@@ -14,6 +17,8 @@ public class HoaDon {
     private NhanVien maNhanVien;
     private BenhNhan maBenhNhan;
     private ChanDoan maChanDoan;
+    private final List<ChiTietHoaDon> chiTietDichVu = new ArrayList<>();
+    private final List<ChiTietHoaDonThuoc> chiTietThuoc = new ArrayList<>();
 
     public HoaDon() {
         this.trangThaiThanhToan = CHUA_THANH_TOAN;
@@ -169,5 +174,55 @@ public class HoaDon {
             chanDoan.setMaChanDoan(v);
             this.maChanDoan = chanDoan;
         }
+    }
+
+    public List<ChiTietHoaDon> getChiTietDichVu() {
+        return Collections.unmodifiableList(chiTietDichVu);
+    }
+
+    public void addChiTietDichVu(ChiTietHoaDon chiTiet) {
+        if (chiTiet == null) {
+            throw new IllegalArgumentException("chiTiet không được null.");
+        }
+        chiTiet.setHoaDon(this);
+    }
+
+    void attachChiTietDichVu(ChiTietHoaDon chiTiet) {
+        if (!chiTietDichVu.contains(chiTiet)) {
+            chiTietDichVu.add(chiTiet);
+        }
+    }
+
+    void detachChiTietDichVu(ChiTietHoaDon chiTiet) {
+        chiTietDichVu.remove(chiTiet);
+    }
+
+    public List<ChiTietHoaDonThuoc> getChiTietThuoc() {
+        return Collections.unmodifiableList(chiTietThuoc);
+    }
+
+    public void addChiTietThuoc(ChiTietHoaDonThuoc chiTiet) {
+        if (chiTiet == null) {
+            throw new IllegalArgumentException("chiTiet không được null.");
+        }
+        chiTiet.setHoaDon(this);
+    }
+
+    void attachChiTietThuoc(ChiTietHoaDonThuoc chiTiet) {
+        if (!chiTietThuoc.contains(chiTiet)) {
+            chiTietThuoc.add(chiTiet);
+        }
+    }
+
+    void detachChiTietThuoc(ChiTietHoaDonThuoc chiTiet) {
+        chiTietThuoc.remove(chiTiet);
+    }
+
+    @Override
+    public String toString() {
+        return "HoaDon{maHoaDon='" + maHoaDon + "', ngayLap=" + ngayLap
+                + ", trangThaiThanhToan='" + trangThaiThanhToan
+                + "', chiTietDichVu=" + chiTietDichVu.size()
+                + ", chiTietThuoc=" + chiTietThuoc.size() + "}";
     }
 }

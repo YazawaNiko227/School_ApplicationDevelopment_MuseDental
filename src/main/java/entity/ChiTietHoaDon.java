@@ -31,7 +31,15 @@ public class ChiTietHoaDon {
     public void setHoaDon(HoaDon hoaDon) {
         if (hoaDon == null)
             throw new IllegalArgumentException("hoaDon không được null.");
+        if (this.maHoaDon == hoaDon) {
+            return;
+        }
+        HoaDon hoaDonCu = this.maHoaDon;
         this.maHoaDon = hoaDon;
+        if (hoaDonCu != null) {
+            hoaDonCu.detachChiTietDichVu(this);
+        }
+        hoaDon.attachChiTietDichVu(this);
     }
 
     public void setMaHoaDon(HoaDon hoaDon) {
@@ -45,7 +53,7 @@ public class ChiTietHoaDon {
             throw new IllegalArgumentException("MaHoaDon tối đa 20 ký tự.");
         HoaDon hoaDon = new HoaDon();
         hoaDon.setMaHoaDon(maHoaDon);
-        this.maHoaDon = hoaDon;
+        setHoaDon(hoaDon);
     }
 
     public DichVu getMaDichVu() {
@@ -102,4 +110,10 @@ public class ChiTietHoaDon {
         this.donGiaTaiThoiDiem = donGiaTaiThoiDiem;
     }
 
+    @Override
+    public String toString() {
+        return "ChiTietHoaDon{maHoaDon='" + getMaHoaDonId() + "', maDichVu='"
+                + getMaDichVuId() + "', soLuong=" + soLuong
+                + ", donGiaTaiThoiDiem=" + donGiaTaiThoiDiem + "}";
+    }
 }

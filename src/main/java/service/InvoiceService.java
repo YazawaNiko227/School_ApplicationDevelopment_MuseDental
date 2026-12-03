@@ -6,6 +6,7 @@ import entity.ChiTietHoaDonTraCuu;
 import entity.DongTinhTien;
 import entity.HoaDon;
 import entity.ChanDoan;
+import util.LichTraGopUtil;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
@@ -38,14 +39,15 @@ public class InvoiceService {
     }
 
     private String validatePayment(String paymentStatus, String paymentMethod, int installmentCount) {
+        String installmentCountError = LichTraGopUtil.loiNeuSoDotKhongHopLe(installmentCount);
+        if (installmentCountError != null) {
+            return installmentCountError;
+        }
         boolean installments = installmentCount > 0;
         boolean installmentStatus = HoaDon.DANG_TRA_GOP.equals(paymentStatus);
         boolean installmentMethod = "Tra gop".equals(paymentMethod);
         if (installments != installmentStatus || installments != installmentMethod) {
             return "Trạng thái và phương thức thanh toán không khớp.";
-        }
-        if (installments && (installmentCount < 2 || installmentCount > 12)) {
-            return "Số đợt trả góp phải từ 2 đến 12.";
         }
         if (!installments && !HoaDon.DA_THANH_TOAN.equals(paymentStatus)) {
             return "Hóa đơn thanh toán một lần phải ở trạng thái đã thanh toán.";
@@ -53,14 +55,23 @@ public class InvoiceService {
         return null;
     }
 
+    public List<Double> tinhLichTraGop(double total, int installmentCount) {
+        return LichTraGopUtil.chia(total, installmentCount);
+    }
+
     public String lapHoaDon(LocalDate invoiceDate, String paymentStatus, String paymentMethod,
-            String employeeId, String patientId, String diagnosisId, int installmentCount) throws SQLException {
-        String validationError = validatePayment(paymentStatus, paymentMethod, installmentCount);
+            String employeeId, String patientId, String diagnosisId, double confirmedTotal,
+            int installmentCount) throws SQLException {
+        if (invoiceDate == null) {
+            throw new IllegalArgumentException("Ngày lập hóa đơn không được để trống.");
+        }
+        String validationError = validateDraft(employeeId, patientId, diagnosisId, confirmedTotal,
+                paymentStatus, paymentMethod, installmentCount);
         if (validationError != null) {
             throw new IllegalArgumentException(validationError);
         }
         return hoaDonDAO.lapHoaDon(invoiceDate, paymentStatus, paymentMethod,
-                employeeId, patientId, diagnosisId, installmentCount);
+                employeeId, patientId, diagnosisId, confirmedTotal, installmentCount);
     }
 
     public ChiTietHoaDonTraCuu layChiTietHoaDon(String invoiceId) throws SQLException {

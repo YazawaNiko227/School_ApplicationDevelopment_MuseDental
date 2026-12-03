@@ -27,7 +27,14 @@ public class LoginService {
     }
 
     public TaiKhoan dangNhap(String username, char[] password) throws SQLException {
-        return dangNhapDAO.dangNhap(username, password);
+        TaiKhoan taiKhoan = dangNhapDAO.dangNhap(username, password);
+        if (taiKhoan == null || !taiKhoan.isKichHoat()
+                || taiKhoan.getNhanVien() == null
+                || !"Dang lam viec".equals(taiKhoan.getNhanVien().getTrangThaiLamViec())) {
+            return null;
+        }
+        dangNhapDAO.capNhatLanDangNhap(taiKhoan.getTenDangNhap());
+        return taiKhoan;
     }
 
     public Set<String> layChucNangDuocXem(TaiKhoan account) throws SQLException {

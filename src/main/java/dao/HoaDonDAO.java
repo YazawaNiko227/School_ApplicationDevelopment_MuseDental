@@ -7,6 +7,7 @@ import entity.DotHoaDon;
 import entity.DongTinhTien;
 import entity.HoaDonTraCuu;
 import entity.HoaDon;
+import util.LichTraGopUtil;
 
 import java.sql.Date;
 import java.sql.Connection;
@@ -193,23 +194,20 @@ public class HoaDonDAO {
      * @return mã hóa đơn vừa tạo
      */
     public String lapHoaDon(LocalDate ngayLap, String trangThaiThanhToan, String phuongThucThanhToan,
-            String maNhanVien, String maBenhNhan, String maChanDoan, int soDotTraGop) throws SQLException {
+            String maNhanVien, String maBenhNhan, String maChanDoan, double tongDaXacNhan,
+            int soDotTraGop) throws SQLException {
         if (ngayLap == null || maNhanVien == null || maBenhNhan == null || maChanDoan == null
                 || maNhanVien.trim().isEmpty() || maBenhNhan.trim().isEmpty() || maChanDoan.trim().isEmpty()) {
             throw new IllegalArgumentException("Thiếu dữ liệu bắt buộc để lập hóa đơn.");
         }
+        if (!Double.isFinite(tongDaXacNhan) || tongDaXacNhan <= 0) {
+            throw new IllegalArgumentException("Tổng tiền xác nhận không hợp lệ.");
+        }
+        String loiSoDot = LichTraGopUtil.loiNeuSoDotKhongHopLe(soDotTraGop);
+        if (loiSoDot != null) {
+            throw new IllegalArgumentException(loiSoDot);
+        }
         boolean traGop = soDotTraGop > 0;
-        boolean trangThaiTraGop = HoaDon.DANG_TRA_GOP.equals(trangThaiThanhToan);
-        boolean phuongThucTraGop = "Tra gop".equals(phuongThucThanhToan);
-        if (traGop != trangThaiTraGop || traGop != phuongThucTraGop) {
-            throw new IllegalArgumentException("Trạng thái và phương thức thanh toán không khớp.");
-        }
-        if (traGop && (soDotTraGop < 2 || soDotTraGop > 12)) {
-            throw new IllegalArgumentException("Số đợt trả góp phải từ 2 đến 12.");
-        }
-        if (!traGop && !HoaDon.DA_THANH_TOAN.equals(trangThaiThanhToan)) {
-            throw new IllegalArgumentException("Hóa đơn thanh toán một lần phải ở trạng thái đã thanh toán.");
-        }
         Connection con = ConnectDB.getConnection();
         boolean autoCommitCu = con.getAutoCommit();
         double tongTien;
@@ -226,9 +224,14 @@ public class HoaDonDAO {
             if (!Double.isFinite(tongTien) || tongTien <= 0) {
                 throw new SQLException("Lần khám này không có khoản dịch vụ hoặc thuốc để tính tiền.");
             }
+            if (!Double.isFinite(tongDaXacNhan) || Math.abs(tongTien - tongDaXacNhan) > 0.01) {
+                throw new SQLException("Giá hoặc số lượng đã thay đổi kể từ khi tải hóa đơn. "
+                        + "Hãy tải lại lần khám và xác nhận lại số tiền.");
+            }
             String maHoaDon = sinhMa(con, "HoaDon", "MaHoaDon", "HD");
-            themHoaDon(con, maHoaDon, ngayLap, trangThaiThanhToan, phuongThucThanhToan,
+            HoaDon hoaDon = new HoaDon(maHoaDon, ngayLap, trangThaiThanhToan, phuongThucThanhToan,
                     maNhanVien, maBenhNhan, maChanDoan);
+            themHoaDon(con, hoaDon);
             themChiTietDichVu(con, maHoaDon, maChanDoan);
             themChiTietThuoc(con, maHoaDon, maChanDoan);
             if (traGop) {
@@ -271,19 +274,17 @@ public class HoaDonDAO {
         }
     }
 
-    private static void themHoaDon(Connection con, String maHoaDon, LocalDate ngayLap,
-            String trangThai, String phuongThuc, String maNhanVien,
-            String maBenhNhan, String maChanDoan) throws SQLException {
+    private static void themHoaDon(Connection con, HoaDon hoaDon) throws SQLException {
         String sql = "INSERT INTO HoaDon (MaHoaDon, NgayLap, TrangThaiThanhToan, PhuongThucThanhToan, "
                 + "MaNhanVien, MaBenhNhan, MaChanDoan) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, maHoaDon);
-            ps.setDate(2, Date.valueOf(ngayLap));
-            ps.setString(3, trangThai);
-            ps.setString(4, phuongThuc);
-            ps.setString(5, maNhanVien);
-            ps.setString(6, maBenhNhan);
-            ps.setString(7, maChanDoan);
+            ps.setString(1, hoaDon.getMaHoaDon());
+            ps.setDate(2, Date.valueOf(hoaDon.getNgayLap()));
+            ps.setString(3, hoaDon.getTrangThaiThanhToan());
+            ps.setString(4, hoaDon.getPhuongThucThanhToan());
+            ps.setString(5, hoaDon.getMaNhanVienId());
+            ps.setString(6, hoaDon.getMaBenhNhanId());
+            ps.setString(7, hoaDon.getMaChanDoanId());
             ps.executeUpdate();
         }
     }
@@ -352,17 +353,14 @@ public class HoaDonDAO {
             ps.executeUpdate();
         }
 
-        double soTienMoiDot = Math.floor(tongTien / soDot);
+        List<Double> soTienCacDot = LichTraGopUtil.chia(tongTien, soDot);
         try (PreparedStatement ps = con.prepareStatement(
                 "INSERT INTO DotThanhToan (MaDot, NgayDenHan, SoTienDot, TrangThai, "
                         + "NgayThanhToanThucTe, MaCongNo) VALUES (?, ?, ?, ?, ?, ?)")) {
-            for (int i = 0; i < soDot; i++) {
-                double soTienDot = i == soDot - 1
-                        ? tongTien - soTienMoiDot * (soDot - 1)
-                        : soTienMoiDot;
+            for (int i = 0; i < soTienCacDot.size(); i++) {
                 ps.setString(1, sinhMa(con, "DotThanhToan", "MaDot", "DOT"));
                 ps.setDate(2, Date.valueOf(ngayLap.plusMonths(i)));
-                ps.setDouble(3, soTienDot);
+                ps.setDouble(3, soTienCacDot.get(i));
                 ps.setString(4, i == 0 ? "Da thanh toan" : "Chua den han");
                 if (i == 0) {
                     ps.setDate(5, Date.valueOf(ngayLap));
@@ -578,18 +576,9 @@ public class HoaDonDAO {
             }
             String trangThai = "Tra gop".equals(phuongThuc) ? "Dang tra gop" : "Da thanh toan";
             String maHoaDon = sinhMa(con, "HoaDon", "MaHoaDon", "HD");
-            try (PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO HoaDon (MaHoaDon, NgayLap, TrangThaiThanhToan, PhuongThucThanhToan, "
-                            + "MaNhanVien, MaBenhNhan, MaChanDoan) VALUES (?, ?, ?, ?, ?, ?, ?)")) {
-                ps.setString(1, maHoaDon);
-                ps.setDate(2, Date.valueOf(ngayLap));
-                ps.setString(3, trangThai);
-                ps.setString(4, phuongThuc);
-                ps.setString(5, maNhanVien);
-                ps.setString(6, maBenhNhan);
-                ps.setString(7, maChanDoan);
-                ps.executeUpdate();
-            }
+            HoaDon hoaDon = new HoaDon(maHoaDon, ngayLap, trangThai, phuongThuc,
+                    maNhanVien, maBenhNhan, maChanDoan);
+            themHoaDon(con, hoaDon);
             try (PreparedStatement dvPs = con.prepareStatement(
                     "INSERT INTO ChiTietHoaDon (MaHoaDon, MaDichVu, SoLuong, DonGiaTaiThoiDiem) "
                             + "VALUES (?, ?, ?, ?)");
@@ -614,6 +603,7 @@ public class HoaDonDAO {
                 vtPs.executeBatch();
             }
             if ("Tra gop".equals(phuongThuc)) {
+                List<Double> soTienCacDot = LichTraGopUtil.chia(tong, soDot);
                 String maCongNo = sinhMa(con, "CongNoTraGop", "MaCongNo", "CN");
                 try (PreparedStatement ps = con.prepareStatement(
                         "INSERT INTO CongNoTraGop (MaCongNo, TongSoTien, SoDotConLai, MaHoaDon) "
@@ -630,22 +620,19 @@ public class HoaDonDAO {
                                 + "NgayThanhToanThucTe, MaCongNo) VALUES (?, ?, ?, N'Da thanh toan', ?, ?)")) {
                     ps.setString(1, maDotDau);
                     ps.setDate(2, Date.valueOf(ngayLap));
-                    ps.setDouble(3, Math.floor(tong / soDot));
+                    ps.setDouble(3, soTienCacDot.get(0));
                     ps.setDate(4, Date.valueOf(ngayLap));
                     ps.setString(5, maCongNo);
                     ps.executeUpdate();
                 }
-                for (int i = 1; i < soDot; i++) {
+                for (int i = 1; i < soTienCacDot.size(); i++) {
                     String maDot = sinhMa(con, "DotThanhToan", "MaDot", "DOT");
-                    double soTien = i == soDot - 1
-                            ? tong - Math.floor(tong / soDot) * (soDot - 1)
-                            : Math.floor(tong / soDot);
                     try (PreparedStatement ps = con.prepareStatement(
                             "INSERT INTO DotThanhToan (MaDot, NgayDenHan, SoTienDot, TrangThai, MaCongNo) "
                                     + "VALUES (?, ?, ?, N'Chua den han', ?)")) {
                         ps.setString(1, maDot);
                         ps.setDate(2, Date.valueOf(ngayLap.plusMonths(i)));
-                        ps.setDouble(3, soTien);
+                        ps.setDouble(3, soTienCacDot.get(i));
                         ps.setString(4, maCongNo);
                         ps.executeUpdate();
                     }

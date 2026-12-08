@@ -1,6 +1,7 @@
 package dao;
 
 import connectDB.ConnectDB;
+import entity.QuyenVaiTro;
 import entity.VaiTro;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -33,8 +34,8 @@ public class PhanQuyenDAO {
                 try (PreparedStatement statement = connection.prepareStatement(sql)) {
                     for (Map.Entry<String, Set<String>> role : PhanQuyenMenu.quyenMacDinhTheoVaiTro().entrySet()) {
                         for (String function : role.getValue()) {
-                            statement.setString(1, role.getKey());
-                            statement.setString(2, function);
+                            QuyenVaiTro quyen = new QuyenVaiTro(role.getKey(), function);
+                            ganThamSoQuyen(statement, quyen);
                             statement.addBatch();
                         }
                     }
@@ -50,11 +51,11 @@ public class PhanQuyenDAO {
             }
             Set<String> adminPermissions = new LinkedHashSet<>();
             try (PreparedStatement statement = connection
-                    .prepareStatement("SELECT TenChucNang FROM QuyenVaiTro WHERE MaVaiTro = ?")) {
+                    .prepareStatement("SELECT MaVaiTro, TenChucNang FROM QuyenVaiTro WHERE MaVaiTro = ?")) {
                 statement.setString(1, PhanQuyenMenu.QUAN_TRI);
                 try (ResultSet result = statement.executeQuery()) {
                     while (result.next()) {
-                        adminPermissions.add(result.getString("TenChucNang"));
+                        adminPermissions.add(docQuyen(result).getTenChucNang());
                     }
                 }
             }
@@ -67,8 +68,8 @@ public class PhanQuyenDAO {
                 String sql = "INSERT INTO QuyenVaiTro (MaVaiTro, TenChucNang) VALUES (?, ?)";
                 try (PreparedStatement insert = connection.prepareStatement(sql)) {
                     for (String function : PhanQuyenMenu.quyenMacDinhTheoVaiTro().get(PhanQuyenMenu.QUAN_TRI)) {
-                        insert.setString(1, PhanQuyenMenu.QUAN_TRI);
-                        insert.setString(2, function);
+                        QuyenVaiTro quyen = new QuyenVaiTro(PhanQuyenMenu.QUAN_TRI, function);
+                        ganThamSoQuyen(insert, quyen);
                         insert.addBatch();
                     }
                     insert.executeBatch();
@@ -126,17 +127,34 @@ public class PhanQuyenDAO {
             permissions.put(vaiTro.getMaVaiTro(), new LinkedHashSet<>());
         }
 
-        String sql = "SELECT MaVaiTro, TenChucNang FROM QuyenVaiTro ORDER BY MaVaiTro, TenChucNang";
-        try (PreparedStatement statement = ConnectDB.getConnection().prepareStatement(sql);
-                ResultSet result = statement.executeQuery()) {
-            while (result.next()) {
-                Set<String> rolePermissions = permissions.get(result.getString("MaVaiTro"));
-                if (rolePermissions != null) {
-                    rolePermissions.add(result.getString("TenChucNang"));
-                }
+        for (QuyenVaiTro quyen : layDanhSachQuyenVaiTro(ConnectDB.getConnection())) {
+            Set<String> rolePermissions = permissions.get(quyen.getMaVaiTroId());
+            if (rolePermissions != null) {
+                rolePermissions.add(quyen.getTenChucNang());
             }
         }
         return permissions;
+    }
+
+    private List<QuyenVaiTro> layDanhSachQuyenVaiTro(Connection connection) throws SQLException {
+        String sql = "SELECT MaVaiTro, TenChucNang FROM QuyenVaiTro ORDER BY MaVaiTro, TenChucNang";
+        List<QuyenVaiTro> quyenVaiTros = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+                ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+                quyenVaiTros.add(docQuyen(result));
+            }
+        }
+        return quyenVaiTros;
+    }
+
+    private QuyenVaiTro docQuyen(ResultSet result) throws SQLException {
+        return new QuyenVaiTro(result.getString("MaVaiTro"), result.getString("TenChucNang"));
+    }
+
+    private void ganThamSoQuyen(PreparedStatement statement, QuyenVaiTro quyen) throws SQLException {
+        statement.setString(1, quyen.getMaVaiTroId());
+        statement.setString(2, quyen.getTenChucNang());
     }
 
     public Set<String> layChucNangDuocXem(String maVaiTro) throws SQLException {
@@ -145,12 +163,13 @@ public class PhanQuyenDAO {
         }
 
         Set<String> permissions = new LinkedHashSet<>();
-        String sql = "SELECT TenChucNang FROM QuyenVaiTro WHERE MaVaiTro = ? ORDER BY TenChucNang";
+        String sql = "SELECT MaVaiTro, TenChucNang FROM QuyenVaiTro WHERE MaVaiTro = ? ORDER BY TenChucNang";
         try (PreparedStatement statement = ConnectDB.getConnection().prepareStatement(sql)) {
             statement.setString(1, maVaiTro.trim());
             try (ResultSet result = statement.executeQuery()) {
                 while (result.next()) {
-                    permissions.add(result.getString("TenChucNang"));
+                    QuyenVaiTro quyen = docQuyen(result);
+                    permissions.add(quyen.getTenChucNang());
                 }
             }
         }
@@ -192,8 +211,8 @@ public class PhanQuyenDAO {
             try (PreparedStatement insert = connection.prepareStatement(sql)) {
                 for (Map.Entry<String, Set<String>> role : permissions.entrySet()) {
                     for (String function : role.getValue()) {
-                        insert.setString(1, role.getKey());
-                        insert.setString(2, function);
+                        QuyenVaiTro quyen = new QuyenVaiTro(role.getKey(), function);
+                        ganThamSoQuyen(insert, quyen);
                         insert.addBatch();
                     }
                 }

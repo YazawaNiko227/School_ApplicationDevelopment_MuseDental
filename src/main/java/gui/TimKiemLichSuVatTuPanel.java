@@ -193,7 +193,7 @@ public class TimKiemLichSuVatTuPanel extends JPanel {
         PhieuXuatKho phieu = ketQuaDangHienThi.get(bang.convertRowIndexToModel(row));
         List<ChiTietXuatKho> chiTiet;
         try {
-            chiTiet = service.layChiTietPhieuXuat(phieu.getMaPhieuXuat());
+            chiTiet = service.layChiTietPhieuXuat(phieu);
         } catch (java.sql.SQLException exception) {
             JOptionPane.showMessageDialog(this,
                     "Không thể tải chi tiết phiếu xuất " + phieu.getMaPhieuXuat() + ":\n" + exception.getMessage(),

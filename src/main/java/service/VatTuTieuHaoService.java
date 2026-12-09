@@ -37,6 +37,10 @@ public class VatTuTieuHaoService {
         return phieuXuatKhoDAO.layChiTietPhieuXuat(maPhieuXuat);
     }
 
+    public List<ChiTietXuatKho> layChiTietPhieuXuat(PhieuXuatKho phieu) throws SQLException {
+        return phieuXuatKhoDAO.layChiTietPhieuXuat(phieu);
+    }
+
     public String kiemTraKhoangNgay(LocalDate tuNgay, LocalDate denNgay) {
         if (tuNgay != null && denNgay != null && denNgay.isBefore(tuNgay)) {
             return "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.";
@@ -73,7 +77,11 @@ public class VatTuTieuHaoService {
             if (entry.getKey() == null || entry.getValue() == null || entry.getValue() <= 0) {
                 throw new IllegalArgumentException("Thông tin vật tư xuất kho không hợp lệ.");
             }
-            chiTietList.add(new ChiTietXuatKho(maPhieuMoi, entry.getKey(), entry.getValue()));
+            ChiTietXuatKho chiTiet = new ChiTietXuatKho();
+            chiTiet.setMaPhieuXuat(phieu);
+            chiTiet.setMaVatTu(entry.getKey());
+            chiTiet.setSoLuongSuDung(entry.getValue());
+            chiTietList.add(chiTiet);
         }
         phieuXuatKhoDAO.luuPhieuXuat(phieu, chiTietList);
 

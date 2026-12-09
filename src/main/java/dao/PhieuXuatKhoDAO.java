@@ -51,6 +51,9 @@ public class PhieuXuatKhoDAO {
                 }
             }
             con.commit();
+            for (ChiTietXuatKho dong : chiTiet) {
+                phieu.addChiTietXuatKho(dong);
+            }
             return true;
         } catch (SQLException | RuntimeException e) {
             con.rollback();
@@ -158,6 +161,16 @@ public class PhieuXuatKhoDAO {
 
     /** Chi tiết vật tư của một phiếu xuất cụ thể. */
     public List<ChiTietXuatKho> layChiTietPhieuXuat(String maPhieuXuat) throws SQLException {
+        PhieuXuatKho phieu = new PhieuXuatKho();
+        phieu.setMaPhieuXuat(maPhieuXuat);
+        return layChiTietPhieuXuat(phieu);
+    }
+
+    /** Chi tiết vật tư gắn trực tiếp vào entity phiếu xuất. */
+    public List<ChiTietXuatKho> layChiTietPhieuXuat(PhieuXuatKho phieu) throws SQLException {
+        if (phieu == null)
+            throw new IllegalArgumentException("PhieuXuatKho không được null.");
+        String maPhieuXuat = phieu.getMaPhieuXuat();
         String sql = "SELECT CT.MaPhieuXuat, CT.MaVatTu, VT.TenVatTu, VT.DonViTinh, CT.SoLuongSuDung "
                 + "FROM ChiTietXuatKho CT JOIN VatTu VT ON VT.MaVatTu = CT.MaVatTu "
                 + "WHERE CT.MaPhieuXuat = ? ORDER BY CT.MaVatTu";
@@ -171,7 +184,7 @@ public class PhieuXuatKhoDAO {
                     vatTu.setTenVatTu(rs.getString("TenVatTu"));
                     vatTu.setDonViTinh(rs.getString("DonViTinh"));
                     ChiTietXuatKho chiTiet = new ChiTietXuatKho();
-                    chiTiet.setMaPhieuXuat(maPhieuXuat);
+                    chiTiet.setMaPhieuXuat(phieu);
                     chiTiet.setVatTu(vatTu);
                     chiTiet.setSoLuongSuDung(rs.getInt("SoLuongSuDung"));
                     ketQua.add(chiTiet);

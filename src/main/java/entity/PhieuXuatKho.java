@@ -1,6 +1,9 @@
 package entity;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Entity ánh xạ bảng PhieuXuatKho: phiếu xuất vật tư y tế, vật liệu tiêu hao
@@ -13,6 +16,7 @@ public class PhieuXuatKho {
     private LichHen maLichHen;
     private int soLoaiVatTu;
     private int tongSoLuong;
+    private final List<ChiTietXuatKho> chiTietXuatKho = new ArrayList<>();
 
     public PhieuXuatKho() {
         this.ngayXuat = LocalDate.now();
@@ -125,5 +129,25 @@ public class PhieuXuatKho {
 
     public void setTongSoLuong(int tongSoLuong) {
         this.tongSoLuong = tongSoLuong;
+    }
+
+    public List<ChiTietXuatKho> getChiTietXuatKho() {
+        return Collections.unmodifiableList(chiTietXuatKho);
+    }
+
+    public void addChiTietXuatKho(ChiTietXuatKho chiTiet) {
+        if (chiTiet == null)
+            throw new IllegalArgumentException("ChiTietXuatKho không được null.");
+        chiTiet.setPhieuXuatKho(this);
+    }
+
+    void attachChiTietXuatKho(ChiTietXuatKho chiTiet) {
+        if (!chiTietXuatKho.contains(chiTiet)) {
+            chiTietXuatKho.add(chiTiet);
+        }
+    }
+
+    void detachChiTietXuatKho(ChiTietXuatKho chiTiet) {
+        chiTietXuatKho.remove(chiTiet);
     }
 }

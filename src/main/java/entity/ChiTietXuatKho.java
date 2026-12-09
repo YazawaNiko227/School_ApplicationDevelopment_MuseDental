@@ -33,7 +33,14 @@ public class ChiTietXuatKho {
     public void setPhieuXuatKho(PhieuXuatKho phieuXuatKho) {
         if (phieuXuatKho == null)
             throw new IllegalArgumentException("PhieuXuatKho không được null.");
+        if (this.maPhieuXuat == phieuXuatKho)
+            return;
+        PhieuXuatKho phieuCu = this.maPhieuXuat;
         this.maPhieuXuat = phieuXuatKho;
+        if (phieuCu != null) {
+            phieuCu.detachChiTietXuatKho(this);
+        }
+        phieuXuatKho.attachChiTietXuatKho(this);
     }
 
     public void setMaPhieuXuat(PhieuXuatKho phieuXuatKho) {
